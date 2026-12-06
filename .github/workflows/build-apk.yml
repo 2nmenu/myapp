@@ -17,17 +17,23 @@ jobs:
         with:
           node-version: 20
 
-      - name: Setup Java
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          if [ -f "app.html" ]; then cp app.html www/index.html; fi
+          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then cp index.html www/index.html; fi
 
       - name: Init Capacitor & Add Android
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "إدارة الحضور" "com.example.attendance" --web-dir=www
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "AttendanceApp" "com.example.attendance" --web-dir=www
           npx cap add android
 
       - name: Allow Camera permission
@@ -46,7 +52,9 @@ jobs:
       - name: Copy web assets & Build Debug APK
         run: |
           npx cap copy android
-          cd android && ./gradlew assembleDebug
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
